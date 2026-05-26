@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or "Suspicious Login Detection" }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Main navigation">
+            <a class="brand" href="{{ url_for('main.index') }}">Suspicious Login Detection</a>
+            <div class="nav-groups">
+                {% if current_user.is_authenticated %}
+                    <div class="nav-group">
+                        <span>User</span>
+                        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                        <a href="{{ url_for('main.alerts') }}">Alerts</a>
+                        <a href="{{ url_for('main.progress') }}">Progress</a>
+                    </div>
+                    {% if current_user.is_admin %}
+                        <div class="nav-group admin-nav">
+                            <span>Admin</span>
+                            <a href="{{ url_for('main.admin') }}">Monitoring</a>
+                        </div>
+                    {% endif %}
+                    <a class="nav-logout" href="{{ url_for('main.logout') }}">Sign out</a>
+                {% else %}
+                    <div class="nav-group">
+                        <span>Access</span>
+                        <a href="{{ url_for('main.login') }}">Login</a>
+                        <a href="{{ url_for('main.register') }}">Register</a>
+                        <a href="{{ url_for('main.progress') }}">Progress</a>
+                    </div>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    <main class="shell">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}" role="alert">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

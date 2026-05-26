@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% set title = "Admin Panel" %}
+
+{% block content %}
+<div class="topbar">
+    <div>
+        <h1>Admin Panel</h1>
+        <p>Monitor users, suspicious login reports, and audit records.</p>
+    </div>
+</div>
+
+<section class="metrics">
+    <article class="metric">
+        <span>Registered users</span>
+        <strong>{{ total_users }}</strong>
+    </article>
+    <article class="metric">
+        <span>Suspicious logins</span>
+        <strong class="metric-warning">{{ suspicious_count }}</strong>
+    </article>
+    <article class="metric">
+        <span>Failed logins</span>
+        <strong class="metric-danger">{{ failed_count }}</strong>
+    </article>
+</section>
+
+<section class="section-heading">
+    <h2>Users</h2>
+</section>
+
+<div class="table-wrap table-section">
+<table>
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Admin</th>
+            <th>Status</th>
+            <th>Registered</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+            <tr>
+                <td><strong>{{ user.username }}</strong></td>
+                <td>{{ user.email }}</td>
+                <td>{{ "Yes" if user.is_admin else "No" }}</td>
+                <td>
+                    {% if user.is_locked %}
+                        <span class="badge status-locked">Locked</span>
+                    {% else %}
+                        <span class="badge status-legitimate">Active</span>
+                    {% endif %}
+                </td>
+                <td>{{ user.created_at.strftime("%Y-%m-%d") }}</td>
+                <td>
+                    {% if user.id != current_user.id %}
+                        <form method="post" action="{{ url_for('main.toggle_lock', user_id=user.id) }}">
+                            <button type="submit" class="button sm {{ 'danger' if user.is_locked else 'secondary' }}">
+                                {{ "Unlock" if user.is_locked else "Lock" }}
+                            </button>
+                        </form>
+                    {% else %}
+                        <span class="muted">You</span>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6" class="empty-state">No users found.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<section class="section-heading">
+    <h2>Recent Login Records</h2>
+</section>
+
+<div class="table-wrap">
+<table>
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Time</th>
+            <th>IP Address</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Risk</th>
+            <th>Reasons</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for login in login_records %}
+            <tr>
+                <td>{{ login.user.username }}</td>
+                <td>{{ login.login_time.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td><code>{{ login.ip_address }}</code></td>
+                <td>{{ login.location }}</td>
+                <td><span class="badge status-{{ login.login_status|lower }}">{{ login.login_status }}</span></td>
+                <td class="risk-{{ login.risk_level }}"><strong>{{ login.risk_score }}</strong></td>
+                <td>{{ login.risk_reasons }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="7">No login records yet.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}

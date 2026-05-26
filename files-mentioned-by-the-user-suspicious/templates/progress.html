@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set title = "UI Progress" %}
+
+{% block content %}
+<div class="topbar">
+    <div>
+        <h1>UI Progress</h1>
+        <p>Current implementation status for each interface in the suspicious login detection system.</p>
+    </div>
+</div>
+
+<section class="interface-grid">
+    {% for item in interfaces %}
+        <article class="interface-item">
+            <div>
+                <h2>{{ item.name }}</h2>
+                <p>{{ item.area }} side - {{ item.status }}</p>
+            </div>
+            {% if item.route in ["main.dashboard", "main.alerts", "main.admin"] and not current_user.is_authenticated %}
+                <span class="badge status-warning">Login required</span>
+            {% elif item.route == "main.admin" and (not current_user.is_authenticated or not current_user.is_admin) %}
+                <span class="badge status-warning">Admin required</span>
+            {% else %}
+                <a class="button" href="{{ url_for(item.route) }}">Open</a>
+            {% endif %}
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

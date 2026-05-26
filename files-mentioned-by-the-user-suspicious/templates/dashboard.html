@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% set title = "Dashboard" %}
+
+{% block content %}
+<div class="topbar">
+    <div>
+        <h1>Login Dashboard</h1>
+        <p>Recent authentication activity for <strong>{{ current_user.username }}</strong>.</p>
+    </div>
+    <a class="button secondary" href="{{ url_for('main.alerts') }}">View alerts</a>
+</div>
+
+<section class="metrics">
+    <article class="metric">
+        <span>Total logins</span>
+        <strong>{{ total_logins }}</strong>
+    </article>
+    <article class="metric">
+        <span>Suspicious</span>
+        <strong class="metric-warning">{{ suspicious_count }}</strong>
+    </article>
+    <article class="metric">
+        <span>Failed</span>
+        <strong class="metric-danger">{{ failed_count }}</strong>
+    </article>
+</section>
+
+<div class="table-wrap">
+<table>
+    <thead>
+        <tr>
+            <th>Time</th>
+            <th>IP Address</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>Risk</th>
+            <th>Reasons</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for login in recent_logins %}
+            <tr>
+                <td>{{ login.login_time.strftime("%Y-%m-%d %H:%M") }}</td>
+                <td><code>{{ login.ip_address }}</code></td>
+                <td>{{ login.location }}</td>
+                <td><span class="badge status-{{ login.login_status|lower }}">{{ login.login_status }}</span></td>
+                <td class="risk-{{ login.risk_level }}"><strong>{{ login.risk_score }}</strong></td>
+                <td>{{ login.risk_reasons }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">No login history yet.</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+{% endblock %}
